@@ -69,6 +69,18 @@ extension InlineAttachmentTextView {
         return bounds.height
     }
     
+    // A read-only text view kept its selection after another view took focus,
+    // so a selection could linger in one text view while the user selected in
+    // the next. Let the selection go with focus, as SwiftUI's Text does.
+    override func resignFirstResponder() -> Bool {
+        let resigned = super.resignFirstResponder()
+        let selection = selectedRange()
+        if resigned, !isEditable, selection.length > 0 {
+            setSelectedRange(NSRange(location: selection.location, length: 0))
+        }
+        return resigned
+    }
+
     // FIXME: This only works for "Copy" and "Search with Google".
     // Lookup, Translate, Share are using original strings
     override func attributedSubstring(
