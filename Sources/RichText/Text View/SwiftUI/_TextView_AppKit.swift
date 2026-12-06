@@ -40,6 +40,7 @@ struct _TextView_AppKit: NSViewRepresentable {
     
     func updateNSView(_ textView: InlineAttachmentTextView, context: Context) {
         context.coordinator.parent = self
+        textView.openURL = context.environment.openURL
 
         let configuration = TextViewRenderConfiguration(context: context)
         TextAttributeConverter.mergeRenderConfigurationIntoTextView(
@@ -56,6 +57,25 @@ struct _TextView_AppKit: NSViewRepresentable {
 
         init(_ parent: _TextView_AppKit) {
             self.parent = parent
+        }
+
+        // NSTextView opens clicked links through NSWorkspace, whatever their
+        // scheme; route them through the environment's `openURL` instead.
+        func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
+            guard let textView = textView as? InlineAttachmentTextView,
+                  let openURL = textView.openURL,
+                  let url = Self.url(for: link)
+            else { return false }
+            openURL(url)
+            return true
+        }
+
+        static func url(for link: Any) -> URL? {
+            switch link {
+            case let url as URL: url
+            case let string as String: URL(string: string)
+            default: nil
+            }
         }
     }
 }

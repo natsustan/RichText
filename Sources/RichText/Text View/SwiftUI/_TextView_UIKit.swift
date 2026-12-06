@@ -35,6 +35,7 @@ struct _TextView_UIKit: UIViewRepresentable {
     
     func updateUIView(_ textView: InlineAttachmentTextView, context: Context) {
         context.coordinator.parent = self
+        textView.openURL = context.environment.openURL
 
         let configuration = TextViewRenderConfiguration(context: context)
         TextAttributeConverter.mergeRenderConfigurationIntoTextView(
@@ -73,6 +74,20 @@ struct _TextView_UIKit: UIViewRepresentable {
         
         init(_ parent: _TextView_UIKit) {
             self.parent = parent
+        }
+
+        // UITextView opens tapped links through UIApplication, whatever their
+        // scheme; route them through the environment's `openURL` instead.
+        @available(iOS 17.0, *)
+        func textView(
+            _ textView: UITextView,
+            primaryActionFor textItem: UITextItem,
+            defaultAction: UIAction
+        ) -> UIAction? {
+            guard case .link(let url) = textItem.content,
+                  let openURL = (textView as? InlineAttachmentTextView)?.openURL
+            else { return defaultAction }
+            return UIAction { _ in openURL(url) }
         }
         
         func textDraggableView(

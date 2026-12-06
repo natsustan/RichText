@@ -13,6 +13,10 @@ final class InlineAttachmentTextView: PlatformTextView {
     var inlineAttachmentRangesByID: [AnyHashable: NSRange] = [:]
     var cachedContentHeight: CGFloat?
     var cachedContentHeightWidth: CGFloat?
+    /// The environment's `openURL` action. Link clicks in the text, and links in
+    /// hosted inline views, open through it, so a custom `OpenURLAction` set
+    /// around the ``TextView`` decides which links open and how.
+    @MainActor var openURL: OpenURLAction?
     
     func replaceAttachmentWithEquivalentText(
         in attributedString: NSAttributedString
