@@ -13,6 +13,10 @@ final class InlineAttachmentTextView: PlatformTextView {
     var inlineAttachmentRangesByID: [AnyHashable: NSRange] = [:]
     var cachedContentHeight: CGFloat?
     var cachedContentHeightWidth: CGFloat?
+    #if canImport(AppKit)
+    var cursorTrackingArea: NSTrackingArea?
+    var cursorIsOverHostedView = false
+    #endif
     /// The environment's `openURL` action. Link clicks in the text, and links in
     /// hosted inline views, open through it, so a custom `OpenURLAction` set
     /// around the ``TextView`` decides which links open and how.
