@@ -160,10 +160,12 @@ final public class InlineHostingAttachment: NSTextAttachment {
             self.rootView
                 .ignoresSafeArea() // Resolves TextKit 1 bug. Make sure to recalculate attachment sizes after the iOS screen size changes.
                 // A hosting controller starts a fresh environment, so links in
-                // the hosted view open through the text view's action.
+                // the hosted view open through the text view's action. Once the
+                // text view is gone a click opens nothing, rather than letting
+                // the system open a link the text view's action would refuse.
                 .environment(\.openURL, OpenURLAction { [weak self] url in
                     guard let openURL = self?.attachmentsHostingTextView?.openURL else {
-                        return .systemAction
+                        return .discarded
                     }
                     openURL(url)
                     return .handled
